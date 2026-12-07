@@ -1,0 +1,15 @@
+- model=cnn_rnn_ctc
+- user=single_user_8
+- dataset.root=/home/yanapadte/emg2qwerty/data/89335547
+- transforms=log_spectrogram
+- decoder=ctc_greedy
+- checkpoint=null
+- train=True
+- seed=1501
+- batch_size=32
+- num_workers=1
+- trainer.accelerator=gpu
+- trainer.devices=1
+- trainer.max_epochs=40
+- +trainer.num_sanity_val_steps=0
+- +trainer.gradient_clip_val=1.0

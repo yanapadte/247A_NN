@@ -1,0 +1,14 @@
+- model=gru_cropped_ctc
+- module.hidden_size=616
+- user=single_user
+- dataset.root=/home/yanapadte/emg2qwerty/data/89335547
+- transforms=log_spectrogram
+- decoder=ctc_greedy
+- checkpoint=null
+- train=True
+- seed=1501
+- batch_size=32
+- num_workers=2
+- trainer.accelerator=gpu
+- trainer.devices=1
+- trainer.max_epochs=40
