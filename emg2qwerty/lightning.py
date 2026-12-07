@@ -25,6 +25,7 @@ from emg2qwerty.modules import (
     MultiBandRotationInvariantMLP,
     SpectrogramNorm,
     TDSConvEncoder,
+    RNNEncoder,
 )
 from emg2qwerty.transforms import Transform
 
@@ -268,4 +269,61 @@ class TDSConvCTCModule(pl.LightningModule):
             self.parameters(),
             optimizer_config=self.hparams.optimizer,
             lr_scheduler_config=self.hparams.lr_scheduler,
+        )
+
+class RNNCTCModule(TDSConvCTCModule): # inherits baseline class
+    def __init__(
+        self,
+        in_features: int,
+        mlp_features: int,
+        rnn_type: str,
+        hidden_size: int,
+        num_layers: int,
+        bidirectional: bool,
+        dropout: float,
+        optimizer: DictConfig,
+        lr_scheduler: DictConfig,
+        decoder: DictConfig,
+    ) -> None:
+        # I used super here so we can save memory and time (not calling the parent class init, and run only the basic Lightning setup)
+        super(TDSConvCTCModule, self).__init__()
+        self.save_hyperparameters()
+        
+        num_features = self.NUM_BANDS * mlp_features[-1] #2 wristbands × 384 MLP features = 768
+        encoder = RNNEncoder(
+            num_features=num_features,
+            rnn_type=rnn_type,
+            hidden_size=hidden_size,
+            num_layers=num_layers,
+            bidirectional=bidirectional,
+            dropout=dropout,
+        )
+        
+        self.model = nn.Sequential(
+            # To normalize the 32 channels (T, N, bands=2, C=16, freq)
+            SpectrogramNorm(channels=self.NUM_BANDS * self.ELECTRODE_CHANNELS),
+            
+            # To compress each channel (T, N, bands=2, mlp_features[-1])
+            MultiBandRotationInvariantMLP(
+                in_features=in_features,
+                mlp_features=mlp_features,
+                num_bands=self.NUM_BANDS,
+            ),
+            # Combine the left and right bands (T, N, num_features)
+            nn.Flatten(start_dim=2),
+            # (T, N, hidden_size * num_directions)
+            encoder,
+            # score at each time step (T, N, num_classes)
+            nn.Linear(encoder.out_features, charset().num_classes),
+            nn.LogSoftmax(dim=-1),
+        )
+
+        self.ctc_loss = nn.CTCLoss(blank=charset().null_class)
+        self.decoder = instantiate(decoder)
+        metrics = MetricCollection([CharacterErrorRates()])
+        self.metrics = nn.ModuleDict(
+            {
+                f"{phase}_metrics": metrics.clone(prefix=f"{phase}/")
+                for phase in ["train", "val", "test"]
+            }
         )

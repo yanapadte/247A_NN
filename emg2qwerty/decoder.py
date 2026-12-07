@@ -14,7 +14,10 @@ from collections.abc import Iterator
 from dataclasses import dataclass, field, InitVar
 from typing import Any, ClassVar
 
-import kenlm
+try:
+    import kenlm
+except ImportError:
+    kenlm = None  # only needed for beam search with an LM
 import numpy as np
 
 from emg2qwerty.charset import CharacterSet, charset

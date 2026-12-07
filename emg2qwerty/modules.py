@@ -278,3 +278,34 @@ class TDSConvEncoder(nn.Module):
 
     def forward(self, inputs: torch.Tensor) -> torch.Tensor:
         return self.tds_conv_blocks(inputs)  # (T, N, num_features)
+
+class RNNEncoder(nn.Module):
+    """A recurrent neural network encoder that applies a sequence of RNN
+    layers to an input of shape (T, N, num_features).
+    """
+
+    def __init__(
+        self,
+        num_features: int,
+        rnn_type: str = "rnn",
+        hidden_size: int = 256,
+        num_layers: int = 2,
+        bidirectional: bool = True,
+        dropout: float = 0.2, # dropout probability for RNN layers
+    ) -> None:
+        super().__init__()
+        self.rnn = nn.RNN(
+            input_size=num_features,
+            hidden_size=hidden_size,
+            num_layers=num_layers,
+            batch_first=False,
+            bidirectional=bidirectional,
+            dropout=dropout if num_layers > 1 else 0.0,
+        )
+        self.out_features = hidden_size * (2 if bidirectional else 1)
+
+    # What happens when data passes through the RNN layer
+    def forward(self, inputs: torch.Tensor) -> torch.Tensor:
+        # inputs: (T, N, num_features)
+        outputs, _ = self.rnn(inputs)  # outputs: (T, N, hidden_size * num_directions)
+        return outputs
