@@ -3,5 +3,5 @@
 
 - Valerie's Code - https://github.com/valerieychu/emg2qwerty 
 - Sheen's Code - https://github.com/yanapadte/247A_NN/tree/sheen-code
-- Yana's Code - https://github.com/yanapadte/247A_NN 
+- Yana's Code - https://github.com/yanapadte/247A_NN/tree/yana-branch
 - Harshini's Code - https://github.com/yanapadte/247A_NN/tree/harshini-rnn-branch
