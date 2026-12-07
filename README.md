@@ -1,6 +1,6 @@
 # C147/247 Final Project
 ### Fall 2026 
-##RNN was built with 
+### RNN was built with 
 **Files**
 - `emg2qwerty/modules.py`: `RNNEncoder` (plain RNN via `rnn_type`)
 - `emg2qwerty/lightning.py`: `RNNCTCModule` (normalization -> MLP -> RNN -> linear then CTC)
